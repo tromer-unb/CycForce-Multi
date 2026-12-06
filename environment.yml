@@ -1,0 +1,10 @@
+name: cycforce-multi
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy=2.3.2
+  - scipy=1.16.0
+  - ase=3.25.0
+  - pip
+  - setuptools

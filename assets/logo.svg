@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 220" role="img" aria-labelledby="title">
+<title id="title">CycForce Multi — chemical cycles, conservative forces</title>
+<rect width="860" height="220" rx="24" fill="#101e30"/>
+<g transform="translate(109 110)" stroke-linejoin="round">
+<path d="M0 -73 63 -36 63 36 0 73 -63 36 -63 -36Z" fill="none" stroke="#8faec2" stroke-width="5"/>
+<path d="M0 -48 42 -24 42 24 0 48 -42 24 -42 -24Z" fill="none" stroke="#39c7bd" stroke-width="2" opacity=".7"/>
+<g stroke="#101e30" stroke-width="4"><circle cy="-73" r="12" fill="#39c7bd"/><circle cx="63" cy="-36" r="12" fill="#e9a755"/><circle cx="63" cy="36" r="12" fill="#39c7bd"/><circle cy="73" r="12" fill="#8faec2"/><circle cx="-63" cy="36" r="12" fill="#39c7bd"/><circle cx="-63" cy="-36" r="12" fill="#e9a755"/></g>
+<path d="M-23 0H23 M13 -10 23 0 13 10" stroke="#fff" stroke-width="3" fill="none"/>
+</g>
+<g font-family="Arial,Helvetica,sans-serif"><text x="215" y="98" font-size="58" font-weight="700" fill="#f5f8fc">CycForce<tspan fill="#39c7bd"> Multi</tspan></text><text x="218" y="137" font-size="20" letter-spacing="2.4" fill="#a9bdcf">CHEMICAL CYCLES · CONSERVATIVE FORCES</text><path d="M218 158H793" stroke="#344d64"/><text x="218" y="184" font-size="15" fill="#a9bdcf">ATOMISTIC SIMULATION  /  B · N · Si · Ge</text></g>
+</svg>
