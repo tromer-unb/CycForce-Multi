@@ -1,0 +1,34 @@
+{
+  "src/cycforce_multi/bn/reference/model_1.json": {
+    "source": "Lab05/results/w0.1_h0.1.json",
+    "sha256": "d19b0fd2d6837f4d3ff82a9aef29cb4226675204c39d46d0e00d05e3c77843c3"
+  },
+  "src/cycforce_multi/bn/reference/model_2.json": {
+    "source": "Lab06/results/range10.json",
+    "sha256": "801ed540ca542771f096b2110e926c5f561cfd8f1a8d387313b02e5707cd4940"
+  },
+  "src/cycforce_multi/elemental/reference/Si_model_1.json": {
+    "source": "Lab08/results/Si_cal_0.1.json",
+    "sha256": "164a68417c39a398bb5f4dfc51a1108e39415a57d8491c39d12b14d9efaeb8ff"
+  },
+  "src/cycforce_multi/elemental/reference/Ge_model_1.json": {
+    "source": "Lab08/results/Ge_cal_0.1.json",
+    "sha256": "cdc0da5dcaa9be37747ac15ee94022b32d296e655756d642e87bd24180bd7c91"
+  },
+  "src/cycforce_multi/alloy/reference/model_1.json": {
+    "source": "Lab11/reference/model-1.json",
+    "sha256": "9385789d4609677ce6ccfec854b4d619e5a501093c85448b75261b77c06caecb"
+  },
+  "src/cycforce_multi/alloy/reference/model_2.json": {
+    "source": "Lab09/results/anchored/chemical_0.001.json",
+    "sha256": "cbff120e3be34b31a76e8c0a49707b2b920f4ac943b3f7c59776146346779a62"
+  },
+  "src/cycforce_multi/alloy/reference/Si_parent.json": {
+    "source": "Lab11/reference/Si_parent.json",
+    "sha256": "164a68417c39a398bb5f4dfc51a1108e39415a57d8491c39d12b14d9efaeb8ff"
+  },
+  "src/cycforce_multi/alloy/reference/Ge_parent.json": {
+    "source": "Lab11/reference/Ge_parent.json",
+    "sha256": "cdc0da5dcaa9be37747ac15ee94022b32d296e655756d642e87bd24180bd7c91"
+  }
+}

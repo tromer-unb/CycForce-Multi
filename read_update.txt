@@ -1,0 +1,13 @@
+CycForce-Multi software handoff — 2026-12-06
+Version 0.1.0a1. Six fitted checkpoints from Labs05,06,08,09,11.
+MODEL_PROVENANCE.json records exact original JSON hashes; coefficients unchanged.
+Research archive: CycForce_Multi Labs01–11 and Paper_CycForce_Multi_JCTC.
+Paper 1 Carbon and Paper 2 Multi are separate; Universal Lab12 is planning only.
+No new fits, DFT or full replay. No GitHub Actions calculations.
+Local smoke tests: model loading, finite outputs, pure Si/Ge endpoint equality,
+unsupported chemistry. Scientific limitations in docs/SCIENCE.md.
+Package changes: relative imports, resource paths, file loader cleanup,
+ASE wrapper, CLI, examples, documentation. Do not treat packaging as validation.
+For another AI: inspect docs/REPRODUCE.md, provenance, tests and original lab
+READMEs; preserve raw checkpoints and split provenance. Create new version
+rather than replacing original coefficients. Keep large third-party archives private.
