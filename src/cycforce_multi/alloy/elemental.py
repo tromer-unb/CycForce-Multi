@@ -1,6 +1,6 @@
 """Elemental CycForce: scaled geometry, differentiable rings, invariant site map."""
 import numpy as np
-from ase.neighborlist import neighbor_list
+from ..gpu_neighbor import neighbor_list
 from ase.calculators.calculator import Calculator,all_changes
 from .base import design as base,switch
 import json

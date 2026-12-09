@@ -4,7 +4,7 @@ in eV A; this is not Ewald electrostatics and cannot recover LO-TO splitting.
 """
 import numpy as np
 from scipy.special import erfc
-from ase.neighborlist import neighbor_list
+from ..gpu_neighbor import neighbor_list
 from .base import switch
 def design(a,cutoff=16.,damp=2.5,kappa=.2):
  if not np.isin(a.numbers,[5,7]).all():raise ValueError('BN only')

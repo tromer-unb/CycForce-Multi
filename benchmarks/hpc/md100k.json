@@ -1,0 +1,71 @@
+[
+  {
+    "model": "BN",
+    "atoms": 2048,
+    "domains": 2,
+    "ranks": 32,
+    "hosts": [
+      "node-A",
+      "node-B"
+    ],
+    "wall_s": 1.0519711399683729,
+    "delta_energy": 1.4915713109076023e-10,
+    "delta_force": 5.842409889211808e-13,
+    "delta_stress": 1.0521097881799335e-15
+  },
+  {
+    "model": "BN",
+    "atoms": 100352,
+    "domains": 8,
+    "ranks": 32,
+    "hosts": [
+      "node-A",
+      "node-B"
+    ],
+    "wall_s": 43.38546713796677,
+    "delta_energy": 0.0,
+    "delta_force": 0.0,
+    "delta_stress": 0.0
+  },
+  {
+    "model": "BN",
+    "atoms": 100352,
+    "domains": 16,
+    "ranks": 32,
+    "hosts": [
+      "node-A",
+      "node-B"
+    ],
+    "wall_s": 35.72085111198248,
+    "delta_energy": 1.57160684466362e-08,
+    "delta_force": 2.436245649661828e-12,
+    "delta_stress": 4.2647309295151814e-14
+  },
+  {
+    "model": "BN",
+    "atoms": 100352,
+    "md_step": 1,
+    "dt_fs": 0.25,
+    "total_e": -889066.4077237843,
+    "drift_eV_per_atom": 1.7612538910298657e-08,
+    "wall_s": 35.42822806700133
+  },
+  {
+    "model": "BN",
+    "atoms": 100352,
+    "md_step": 2,
+    "dt_fs": 0.25,
+    "total_e": -889066.4023169439,
+    "drift_eV_per_atom": 7.1491290420491e-08,
+    "wall_s": 35.51686068298295
+  },
+  {
+    "model": "BN",
+    "atoms": 100352,
+    "md_step": 3,
+    "dt_fs": 0.25,
+    "total_e": -889066.3933494715,
+    "drift_eV_per_atom": 1.608514661692963e-07,
+    "wall_s": 36.17192619998241
+  }
+]

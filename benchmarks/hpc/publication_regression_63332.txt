@@ -1,0 +1,29 @@
+test_invalid_options (test_acceleration.AccelerationTest.test_invalid_options) ... ok
+test_parallel_and_optional_cuda (test_acceleration.AccelerationTest.test_parallel_and_optional_cuda) ... ok
+test_compiled_parallel (test_hpc.HPC.test_compiled_parallel) ... ok
+test_endpoints_resident (test_hpc.HPC.test_endpoints_resident) ... ok
+test_resident (test_hpc.HPC.test_resident) ... ok
+test_solver (test_hpc.HPC.test_solver) ... ok
+test_endpoints (test_smoke.Smoke.test_endpoints) ... ok
+test_models (test_smoke.Smoke.test_models) ... ok
+test_wrong_species (test_smoke.Smoke.test_wrong_species) ... ok
+test_backends (test_topology.TopologyTest.test_backends) ... ok
+test_invalid_options (test_topology.TopologyTest.test_invalid_options) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 26.918s
+
+OK
+FIT PASS BN model_1 scratch False max coefficient difference 3.1086244689504383e-15
+FIT PASS BN model_1 scratch True max coefficient difference 2.1685764295398258e-11
+FIT PASS BN model_2 scratch False max coefficient difference 2.5951463200613034e-15
+FIT PASS BN model_2 scratch True max coefficient difference 3.622802058345087e-11
+FIT PASS Si model_1 scratch False max coefficient difference 1.4103301859691442e-15
+FIT PASS Si model_1 scratch True max coefficient difference 8.110623284096619e-12
+FIT PASS Ge model_1 scratch False max coefficient difference 1.0894063429134349e-15
+FIT PASS Ge model_1 scratch True max coefficient difference 5.7737981062899735e-12
+FIT PASS SiGe model_1 scratch False max coefficient difference 1.8041124150158794e-15
+FIT PASS SiGe model_1 scratch True max coefficient difference 1.3749001936957939e-12
+FIT PASS SiGe model_2 scratch False max coefficient difference 1.2351231148954867e-15
+FIT PASS SiGe model_2 scratch True max coefficient difference 5.150324611236101e-13
+MULTI_PUBLICATION_REGRESSION_PASS

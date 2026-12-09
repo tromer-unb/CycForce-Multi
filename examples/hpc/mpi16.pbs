@@ -1,0 +1,17 @@
+#!/bin/bash
+#PBS -N CF_M_MPI16
+#PBS -q workq
+#PBS -l select=2:ncpus=8:mpiprocs=8:mem=16gb
+#PBS -l place=scatter
+#PBS -l walltime=01:00:00
+#PBS -j oe
+set -euo pipefail
+cd "$PBS_O_WORKDIR"
+export PYTHONPATH="$PWD/src:${PYTHONPATH:-}"
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+# MPICH/Hydra syntax; use the launcher matching mpi4py's MPI library.
+HOSTS=$(mktemp)
+trap 'rm -f "$HOSTS"' EXIT
+awk '{a[$1]++} END {for(h in a)print h":"a[h]}' "$PBS_NODEFILE" > "$HOSTS"
+mpiexec -f "$HOSTS" -n 16 python -u -m examples.hpc.verify_mpi
+mpiexec -f "$HOSTS" -n 16 python -u -m examples.hpc.md_mpi

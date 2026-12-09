@@ -1,0 +1,11 @@
+#!/bin/bash
+#PBS -N CF_M_CPU16
+#PBS -q workq
+#PBS -l select=1:ncpus=16:mpiprocs=1:ompthreads=16:mem=24gb
+#PBS -l walltime=00:30:00
+#PBS -j oe
+set -euo pipefail
+cd "$PBS_O_WORKDIR"
+export PYTHONPATH="$PWD/src:${PYTHONPATH:-}"
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=16
+python -u -m examples.hpc.benchmark_cpu --slots 16

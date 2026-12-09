@@ -29,3 +29,6 @@ Use ASE optimizers and integrators, as in examples/relax.py and examples/md.py. 
 - Unexpected energies: total energy zeros differ across independent parameterizations; do not compare absolute energies between families.
 - Slow evaluation: increase system size cautiously; explicit cycle enumeration is sensitive to coordination and cutoff.
 - Report unexpected imaginary modes rather than silently deleting them.
+
+## Optional HPC backends
+See [ACCELERATION.md](ACCELERATION.md) and the [illustrated PDF user guide](CycForce_Multi_User_Guide.pdf) for installation, CUDA, MPI, training, PBS and measured BN performance.

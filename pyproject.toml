@@ -8,6 +8,13 @@ description = "Chemical cycle-aware interatomic potentials"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24", "scipy>=1.10", "ase>=3.23"]
+[project.optional-dependencies]
+parallel = ["threadpoolctl>=3.1"]
+compiled = ["numba>=0.61.2"]
+cuda = ["cupy-cuda12x>=13.4,<14"]
+mpi = ["mpi4py>=3.1"]
+plots = ["matplotlib>=3.7"]
+
 [project.scripts]
 cycforce-multi = "cycforce_multi.cli:main"
 [tool.setuptools.packages.find]

@@ -1,0 +1,80 @@
+[
+  {
+    "model": "BN1",
+    "atoms": 384,
+    "ranks": 16,
+    "hosts": [
+      "node-A",
+      "node-B"
+    ],
+    "delta_energy": 1.3642420526593924e-12,
+    "delta_force": 1.546540673302843e-12,
+    "delta_stress": 9.84455572616838e-16,
+    "passed": true
+  },
+  {
+    "model": "BN2",
+    "atoms": 384,
+    "ranks": 16,
+    "hosts": [
+      "node-A",
+      "node-B"
+    ],
+    "delta_energy": 4.547473508864641e-13,
+    "delta_force": 1.5903944827755367e-12,
+    "delta_stress": 8.534839501805891e-16,
+    "passed": true
+  },
+  {
+    "model": "Si",
+    "atoms": 320,
+    "ranks": 16,
+    "hosts": [
+      "node-A",
+      "node-B"
+    ],
+    "delta_energy": 6.821210263296962e-13,
+    "delta_force": 1.526279103103434e-13,
+    "delta_stress": 1.162698409773455e-15,
+    "passed": true
+  },
+  {
+    "model": "Ge",
+    "atoms": 320,
+    "ranks": 16,
+    "hosts": [
+      "node-A",
+      "node-B"
+    ],
+    "delta_energy": 4.320099833421409e-12,
+    "delta_force": 1.4721557306529576e-13,
+    "delta_stress": 1.5231143169619488e-15,
+    "passed": true
+  },
+  {
+    "model": "SiGe1",
+    "atoms": 320,
+    "ranks": 16,
+    "hosts": [
+      "node-A",
+      "node-B"
+    ],
+    "delta_energy": 1.3642420526593924e-12,
+    "delta_force": 9.225953334635051e-14,
+    "delta_stress": 6.557254739192331e-16,
+    "passed": true
+  },
+  {
+    "model": "SiGe2",
+    "atoms": 320,
+    "ranks": 16,
+    "hosts": [
+      "node-A",
+      "node-B"
+    ],
+    "delta_energy": 1.1368683772161603e-12,
+    "delta_force": 9.314771176605063e-14,
+    "delta_stress": 6.505213034913027e-16,
+    "passed": true
+  }
+]

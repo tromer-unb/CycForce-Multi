@@ -1,0 +1,11 @@
+#!/bin/bash
+#PBS -N CF_M_CPU32
+#PBS -q workq
+#PBS -l select=1:ncpus=32:mpiprocs=1:ompthreads=32:mem=24gb
+#PBS -l walltime=00:30:00
+#PBS -j oe
+set -euo pipefail
+cd "$PBS_O_WORKDIR"
+export PYTHONPATH="$PWD/src:${PYTHONPATH:-}"
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=32
+python -u -m examples.hpc.benchmark_cpu --slots 32

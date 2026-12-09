@@ -79,6 +79,27 @@ The same model label can occur in different material namespaces. The original fi
 
 Run locally with `python examples/relax.py` or the corresponding filename.
 
+## High-performance computing (optional)
+
+All six archived model combinations retain their original coefficients.
+Optional compiled CPU, CUDA-resident descriptors and forces, experimental
+two-node MPI and GPU output-head fitting are included.
+
+```python
+from cycforce_multi import CycForce
+calc = CycForce("BN", "model_1", device="cuda", topology="cuda_resident")
+```
+
+On LCCMat, BN model_1 evaluated 8,192 atoms in 0.271 s on an RTX 3060
+(8.10x versus compiled serial CPU). A 100,352-atom hBN sheet completed
+three short MD steps in approximately 2.96 s per step on one GPU.
+All six models passed small-cell GPU and MPI equivalence tests.
+
+![BN GPU scaling](docs/figures/hpc_scaling.svg)
+
+[HPC discussion](docs/ACCELERATION.md) · [HPC examples and PBS](examples/hpc/README.md) ·
+[Measured data](benchmarks/hpc/README.md) · [Illustrated PDF manual](docs/CycForce_Multi_User_Guide.pdf)
+
 ## Scientific context
 
 The companion manuscript is prepared for *Journal of Chemical Theory and Computation*: **CycForce-Multi: Differentiable Chemical Cycle Descriptors and Modular Interatomic Potentials beyond Elemental Carbon** (unpublished). See [scientific notes](docs/SCIENCE.md) for benchmark scope and limitations. No DOI is assigned yet.

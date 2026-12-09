@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import numpy as np
+from .execution import Execution
 from ase.calculators.calculator import Calculator, all_changes
 
 __version__ = "0.1.0a1"
@@ -17,8 +18,9 @@ class CycForce(Calculator):
     """Research calculator; energies eV, forces eV/angstrom, stress eV/angstrom^3."""
     implemented_properties = ["energy", "free_energy", "forces", "stress"]
 
-    def __init__(self, material="BN", model="model_1", **kwargs):
+    def __init__(self, material="BN", model="model_1", *, device="cpu", workers=1, topology="python", checkpoint=None, **kwargs):
         super().__init__(**kwargs)
+        self.execution = Execution(device, workers, topology)
         if material not in _MODELS or model not in _MODELS[material]:
             raise ValueError(f"Unsupported material/model: {material}/{model}. See available_models().")
         self.material = material
@@ -36,6 +38,18 @@ class CycForce(Calculator):
             p = json.loads((_ROOT/"alloy"/"reference"/f"{model}.json").read_text())
             self.backend = Alloy(np.asarray(p["coef"]))
 
+        if checkpoint is not None:
+            p=json.loads(Path(checkpoint).read_text())
+            identity=p.get("transfer",{})
+            if identity.get("material")!=material or identity.get("model")!=model:
+                raise ValueError("Checkpoint must match fitted material and model")
+            c=np.asarray(p["coef"],dtype=float)
+            field="coef" if material=="BN" and model=="model_2" else "c"
+            original=getattr(self.backend,field)
+            if c.shape!=original.shape or not np.isfinite(c).all():raise ValueError("incompatible coefficient shape")
+            setattr(self.backend,field,c)
+
+
     def calculate(self, atoms=None, properties=("energy",), system_changes=all_changes):
         super().calculate(atoms, properties, system_changes)
         if not len(self.atoms):
@@ -46,5 +60,16 @@ class CycForce(Calculator):
             raise ValueError("BN model requires both B and N; elemental B/N not validated")
         if self.atoms.cell.rank != 3 or self.atoms.get_volume() <= 0:
             raise ValueError("A finite 3D cell is required; use vacuum for slabs")
-        self.backend.calculate(self.atoms, properties, system_changes)
-        self.results = dict(self.backend.results)
+        if self.execution.device == "cpu" and self.execution.workers == 1 and self.execution.topology == "python":
+            self.backend.calculate(self.atoms, properties, system_changes)
+            self.results = dict(self.backend.results)
+        else:
+            if self.execution.topology=="cuda_resident":
+                _ = self.execution.xp
+                from .gpu_resident import evaluate
+            else:
+                from .accelerated import evaluate
+            self.results = evaluate(self.atoms, self.material, self.model, self.backend, self.execution)
+
+    def close(self):
+        self.execution.close()

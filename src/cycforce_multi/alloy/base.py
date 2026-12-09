@@ -1,7 +1,8 @@
 """Experimental species-resolved CycForce basis (not production checkpoint)."""
 import numpy as np
+from .. import topology as topo
 from itertools import combinations_with_replacement
-from ase.neighborlist import neighbor_list
+from ..gpu_neighbor import neighbor_list
 from ase.calculators.calculator import Calculator,all_changes
 
 def switch(r,a,b):
@@ -55,21 +56,24 @@ def design(atoms,species=(5,7),cycle=True,cutoff=3.5,bond_cutoff=2.25,virial=Fal
    t=tuple(seq);rev=t[::-1];return min([t[k:]+t[:k] for k in range(len(t))]+[rev[k:]+rev[:k] for k in range(len(t))])
   keys=sorted({canon(s) for l in range(3,7) for s in product(range(ns),repeat=l)},key=lambda x:(len(x),x))
   idx={s:k for k,s in enumerate(keys)};vals=np.zeros(len(keys));jac=np.zeros((len(i),len(keys)))
-  adj=[[] for _ in range(n)]
-  for e in np.flatnonzero(w>0):adj[i[e]].append((e,int(j[e]),S[e]))
-  for root in range(n):
-   start=(root,0,0,0);used={start};path=[];seq=[int(z[root])]
-   def dfs(node,shift,prod):
-    for e,t,s in adj[node]:
-     sh=shift+s;ident=(t,*map(int,sh));l=len(path)+1
-     if ident==start:
-      if l>=3:
-       k=idx[canon(seq)];val=prod*w[e]*cw[root]/(2*l);vals[k]+=val
-       for h in path+[e]:jac[h,k]+=val/w[h]
-     elif l<6 and ident not in used:
-      used.add(ident);path.append(e);seq.append(int(z[t]))
-      dfs(t,sh,prod*w[e]);seq.pop();path.pop();used.remove(ident)
-   dfs(root,np.zeros(3,dtype=int),1.)
+  if topo.active():
+   vals,jac=topo.chemical(i,j,S,w,n,z,keys,cw)
+  else:
+   adj=[[] for _ in range(n)]
+   for e in np.flatnonzero(w>0):adj[i[e]].append((e,int(j[e]),S[e]))
+   for root in range(n):
+    start=(root,0,0,0);used={start};path=[];seq=[int(z[root])]
+    def dfs(node,shift,prod):
+     for e,t,s in adj[node]:
+      sh=shift+s;ident=(t,*map(int,sh));l=len(path)+1
+      if ident==start:
+       if l>=3:
+        k=idx[canon(seq)];val=prod*w[e]*cw[root]/(2*l);vals[k]+=val
+        for h in path+[e]:jac[h,k]+=val/w[h]
+      elif l<6 and ident not in used:
+       used.add(ident);path.append(e);seq.append(int(z[t]))
+       dfs(t,sh,prod*w[e]);seq.pop();path.pop();used.remove(ident)
+    dfs(root,np.zeros(3,dtype=int),1.)
   for k,key in enumerate(keys):add(('cycle',)+key,vals[k],(jac[:,k]*dw)[:,None]*u)
  G=np.stack(G,axis=-1);F=np.zeros((n,3,len(P)));np.add.at(F,i,G);np.add.at(F,j,-G)
  return (np.array(P),F,names,np.einsum("ea,ebk->abk",D,G)[(0,1,2,1,0,0),(0,1,2,2,2,1)]) if virial else (np.array(P),F,names)

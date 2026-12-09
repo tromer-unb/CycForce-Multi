@@ -1,0 +1,292 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=20mm,headheight=16pt]{geometry}
+\usepackage{xcolor,booktabs,tabularx,hyperref,fancyhdr,listings,graphicx,lmodern}
+\renewcommand{\familydefault}{\sfdefault}
+\definecolor{navy}{HTML}{183348}
+\definecolor{teal}{HTML}{007A72}
+\definecolor{light}{HTML}{F1F5F7}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={CycForce-Multi User Guide}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\textcolor{navy}{\textbf{CycForce-Multi}}}
+\fancyhead[R]{\small USER GUIDE / 0.1.0a1}
+\fancyfoot[L]{\small Research alpha / chemical cycle potentials}
+\fancyfoot[R]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{2em}
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{light},frame=single,rulecolor=\color{light},breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,aboveskip=8pt,belowskip=8pt}
+\newcommand{\chaptertitle}[2]{\textcolor{teal}{\large\bfseries #1}\par\vspace{3pt}{\Huge\bfseries\color{navy}#2}\par\vspace{10pt}}
+\newcommand{\note}[1]{\par\smallskip\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{Note.} #1}}\par\smallskip}
+\begin{document}
+\thispagestyle{empty}
+\vspace*{22mm}
+{\color{teal}\Large\bfseries RESEARCH SOFTWARE \quad 0.1.0a1}\par
+\vspace{12mm}
+{\Huge\bfseries\color{navy}CycForce-Multi}\par
+{\LARGE User guide}\par
+\vspace{6mm}
+{\large Differentiable chemical cycle descriptors and modular interatomic potentials beyond elemental carbon}\par
+\vspace{12mm}
+\textcolor{teal}{\rule{\linewidth}{1.5pt}}\par
+{\Large\bfseries BN, Si, Ge and SiGe: from inference to high-performance computing.}\par
+\vspace{12mm}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+01 & Installation and material-specific checkpoints\\
+02 & ASE prediction, relaxation and dynamics\\
+03 & Optional CPU and GPU backends\\
+04 & PBS, distributed MPI and output-head fitting\\
+05 & Measured BN force scaling and CPU threads\\
+06 & 100,352-atom molecular dynamics\\
+07 & Validation, reproducibility and scientific scope\\
+\end{tabularx}
+\vfill
+\url{https://github.com/tromer-unb/CycForce-Multi}\par
+Research alpha; all calculations execute locally or on HPC resources, not GitHub.
+\newpage
+\chaptertitle{01 / GET STARTED}{Installation and model catalog}
+Install Git and Python 3.10+ (or Conda). The default serial CPU path needs only NumPy, SciPy and ASE. No GPU or DFT code is required for inference.
+\begin{lstlisting}
+git clone https://github.com/tromer-unb/CycForce-Multi.git
+cd CycForce-Multi
+conda env create -f environment.yml
+conda activate cycforce-multi
+python -m pip install -e .
+cycforce-multi --list
+\end{lstlisting}
+Alternatively use an isolated environment:
+\begin{lstlisting}
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+python examples/quickstart.py
+\end{lstlisting}
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+Material & Checkpoint & Scope and caveats\\
+\midrule
+BN & model\_1 & Local hBN/cBN; calibrated wBN.\\
+BN & model\_2 & Finite-range vertical binding; lateral registry unreliable.\\
+Si & model\_1 & Elemental Si; external phonon comparison.\\
+Ge & model\_1 & Elemental Ge; external phonon dispersion pending.\\
+SiGe & model\_1 & Curvature-constrained alloy residual; some unstable cells.\\
+SiGe & model\_2 & Unconstrained residual; known instability.\\
+\bottomrule
+\end{tabularx}
+The six model combinations have material-specific parameters; they are not
+a universal joint fit. Arbitrary B/N/Si/Ge/C mixtures are unsupported. The
+archived elemental parents remain fixed in the SiGe residual model.
+\note{The original packaged JSONs are unchanged by the optional HPC extension.}
+\newpage
+\chaptertitle{02 / ASE WORKFLOW}{Predict, relax and simulate}
+\begin{lstlisting}[language=Python]
+from ase.io import read, write
+from cycforce_multi import CycForce
+atoms = read("structure.cif")
+atoms.calc = CycForce("BN", "model_1")
+print(atoms.get_potential_energy())
+print(atoms.get_forces())
+print(atoms.get_stress())
+write("evaluated.extxyz", atoms)
+\end{lstlisting}
+Outputs are total energy in eV, Cartesian forces in eV/angstrom, and
+tensile-positive stress in eV/angstrom cubed (ASE Voigt order xx yy zz yz xz xy).
+Use a finite 3D cell, including vacuum for sheets, and the intended PBC flags.
+BN requires both B and N; unsupported species are rejected. Vacuum-dependent
+stress is not intrinsic 2D stiffness.
+\begin{lstlisting}
+cycforce-multi structure.cif --material BN --model model_1
+python examples/quickstart.py
+python examples/alloy.py
+python examples/relax.py
+python examples/md.py
+\end{lstlisting}
+The examples demonstrate single points, fixed-cell optimization and short
+NVE integration. Inspect convergence, energy drift, coordination and
+vibrational stability; short trajectories do not establish equilibrium.
+Phonon dispersions need supercell/convergence checks. Polar BN nonanalytic
+corrections are not supplied.
+\subsection*{Troubleshooting}
+Activate the correct environment if imports fail; use the correct chemistry
+and finite cell. Energy zeros differ between independent fits. For unexpected
+imaginary modes, report them rather than deleting them. Increase system size
+cautiously because cycle enumeration depends strongly on coordination.
+\newpage
+\chaptertitle{03 / ACCELERATION}{CPU and CUDA}
+\begin{lstlisting}
+python -m pip install -e ".[parallel,compiled]"
+python -m pip install -e ".[cuda]"
+python -m pip install -e ".[mpi]"
+\end{lstlisting}
+CUDA requires a compatible NVIDIA CUDA 12 runtime, NVRTC and cuBLAS. Use
+the cluster's modules or predownload wheels for offline installation.
+\begin{lstlisting}[language=Python]
+from cycforce_multi import CycForce
+calc = CycForce("BN", "model_1", topology="compiled")
+calc = CycForce("BN", "model_1", topology="compiled_parallel")
+calc = CycForce("BN", "model_1", device="cuda",
+                topology="cuda_resident")
+\end{lstlisting}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule Mode & Computational work\\
+\midrule
+default & Original serial CPU\\
+workers=2 & Independent CPU descriptor tasks\\
+compiled & Numba serial graph traversal\\
+compiled\_parallel & Parallel root traversal\\
+cuda & Device cycles and contractions; host descriptors\\
+cuda\_neighbors & Also device neighbor lists\\
+cuda\_resident & Device lists, cycles, descriptor arrays and contractions\\
+\bottomrule
+\end{tabularx}
+CUDA topology and compiled\_parallel require workers=1. Set
+NUMBA\_NUM\_THREADS before Python starts; restrict BLAS/OMP threads to one.
+Use a main guard for process-pool scripts and call close().
+The CUDA list includes triclinic images; oriented length 3--6 closed
+paths are counted and filled, without truncation. More than ten million
+paths per call or excessive device memory causes an explicit error.
+Chemical canonicalization and analytic edge contractions retain the
+original feature definitions. ASE input/output and launch control remain
+on CPU; no silent fallback on explicit CUDA requests.
+\newpage
+\chaptertitle{04 / HPC AND FITTING}{PBS, MPI and new output heads}
+\begin{lstlisting}
+qsub examples/hpc/cpu16.pbs
+qsub examples/hpc/cpu32.pbs
+qsub examples/hpc/gpu.pbs
+qsub examples/hpc/mpi16.pbs
+qsub examples/hpc/mpi32.pbs
+qsub examples/hpc/fit_gpu.pbs
+\end{lstlisting}
+Adapt queue names, environment, memory and walltime. The MPI templates
+use MPICH/Hydra; match the launcher to mpi4py. All ranks enter the same
+calculator calls. Expanded slabs minus overlap contributions give total
+energy and forces; local stress is rescaled by volume. Require a periodic
+split axis, sufficient width and no triple overlaps. Use at least 10
+angstrom halo (16 for BN model\_2); all nonempty BN slabs must contain
+both species. Validate against serial results. Replicated geometry and
+full reductions make MPI experimental, not optimized ghost exchange.
+\begin{lstlisting}
+python -m cycforce_multi.fit --material BN --model model_1 \
+ --train train.extxyz --test validation.extxyz \
+ --device cuda --out bn_adapted.json
+\end{lstlisting}
+Add \texttt{--from-scratch} to initialize the output head from zero,
+retaining fixed embeddings, normalizers and SiGe parents. Use disjoint
+labeled datasets and a new output file. CPU constructs design matrices;
+GPU accumulates FP64 normal equations and solves via Cholesky.
+\begin{lstlisting}[language=Python]
+calc = CycForce("BN", "model_1", checkpoint="bn_adapted.json",
+                device="cuda", topology="cuda_resident")
+\end{lstlisting}
+Synthetic fitting checks validate implementation, not physical accuracy.
+The full training pipeline is not yet GPU-resident. Record independent
+test errors and validate physical properties before deployment.
+\newpage
+\chaptertitle{05 / MEASURED PERFORMANCE}{BN force scaling}
+LCCMat, December 2026, RTX 3060 (12 GiB), CUDA 12.2. Model BN model\_1,
+perturbed periodic hBN, job 63319. Warm force calls (median of three,
+except 100,352 atoms: one call). No large serial CPU baseline measured.
+\begin{center}\small
+\begin{tabular}{rrrrr}
+\toprule Atoms & CPU (s) & Hybrid (s) & Resident (s) & Speedup\\
+\midrule
+128 & 0.03534 & 0.03075 & 0.06736 & 0.52\\
+2,048 & 0.46578 & 0.37785 & 0.10153 & 4.59\\
+8,192 & 2.19809 & 1.78847 & 0.27124 & 8.10\\
+32,768 & -- & -- & 0.98641 & --\\
+100,352 & -- & -- & 2.97458 & --\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\includegraphics[width=.94\linewidth]{figures/hpc_scaling.pdf}\\
+{\small Figure 1. Measured force-call cost. Log-log axes.}
+\end{center}
+The device-resident mode avoids repeated host transfers and large
+edge-by-hidden-layer intermediates. Chemical cycle canonicalization
+and force/stress accumulation execute on device. Small cells can favor
+CPU due to GPU launch overhead. Beyond 8,192 atoms the observed cost
+is approximately linear for this hBN geometry. At 100,352 atoms the
+CuPy pool reserved 8.53 GiB, not total peak device usage.
+\newpage
+\chaptertitle{05 / MEASURED PERFORMANCE}{CPU thread scaling}
+\begin{center}
+\includegraphics[width=.95\linewidth]{figures/hpc_cpu_threads.pdf}\\
+{\small Figure 2. Job 63305, 8,192 BN atoms: speedup relative to compiled serial CPU.}
+\end{center}
+The root traversal is only a portion of total calculation time. In the
+32-CPU allocation the compiled serial time was about 2.20 s, versus
+2.18 s with 32 threads. Reserving more CPUs does not imply their full
+utilization, nor a 32-fold speedup. The GPU resident mode changes more
+of the computation and is the stronger choice for large hBN sheets
+when device memory permits.
+\subsection*{Resource selection}
+The original CPU path is convenient for small cells and debugging.
+Use compiled traversal for large CPU calculations; select one CUDA
+device per controlling process for GPU inference. MPI provides
+multi-node feasibility but overlap redundancy and full reductions
+limit speed. Larger or denser structures and the BN model\_2 finite-range
+extension may require more memory and different timings.
+\newpage
+\chaptertitle{06 / LARGE-SYSTEM DYNAMICS}{100,352-atom hBN}
+Job 63314: 32 MPI ranks on two nodes; job 63319: one RTX 3060. Both ran
+three Velocity Verlet NVE steps (0.25 fs), deterministic velocities
+initialized at 100 K. GPU benchmark adds one small 0.0001 angstrom
+displacement before MD.
+\begin{center}
+\includegraphics[width=.90\linewidth]{figures/hpc_md_timing.pdf}\\
+{\small Figure 3. Median MD step: 35.52 s (MPI) and 2.962 s (GPU),
+12.0-fold versus the experimental MPI implementation.}
+\end{center}
+\begin{center}
+\includegraphics[width=.90\linewidth]{figures/hpc_md_energy.pdf}\\
+{\small Figure 4. Energy change per atom; curves nearly overlap over 0.75 fs.}
+\end{center}
+The 8- versus 16-slab MPI comparison differed by $1.57\times10^{-8}$ eV
+in total energy, $2.44\times10^{-12}$ eV/angstrom in forces and
+$4.26\times10^{-14}$ eV/angstrom cubed in stress.
+After three steps both backends changed total energy by about
+$1.60851\times10^{-7}$ eV/atom. This establishes short-run feasibility,
+not long-time stability.
+\newpage
+\chaptertitle{07 / VALIDATION}{Evidence across all six models}
+\begin{center}\small
+\begin{tabular}{lcccc}
+\toprule Model & CUDA resident & MPI & Fine-tune & New head\\
+\midrule
+BN model\_1 & Pass & Pass & Pass & Pass\\
+BN model\_2 & Pass & Pass & Pass & Pass\\
+Si model\_1 & Pass & Pass & Pass & Pass\\
+Ge model\_1 & Pass & Pass & Pass & Pass\\
+SiGe model\_1 & Pass & Pass & Pass & Pass\\
+SiGe model\_2 & Pass & Pass & Pass & Pass\\
+\bottomrule
+\end{tabular}
+\end{center}
+Jobs 63318, 63317, 63311 and 63316, respectively. Maximum MPI
+force difference $1.60\times10^{-12}$ eV/angstrom. On 8,192 BN atoms,
+maximum CPU/GPU force difference $1.49\times10^{-12}$ eV/angstrom.
+The integrated publication regression (job 63332) passed 11 tests
+and 12 fitting/reload comparisons without GPU skips. The maximum
+CPU/GPU fitted coefficient differences were $3.11\times10^{-15}$
+(fine-tuning) and $3.63\times10^{-11}$ (new output head).
+\begin{lstlisting}
+python -m unittest discover -s tests -v
+python -m pip install -e ".[plots]"
+python benchmarks/hpc/plot_results.py
+\end{lstlisting}
+Optional tests skip unavailable dependencies; explicitly validate on
+allocated GPU nodes. The raw numerical extracts and plotting script
+are in benchmarks/hpc; portable PBS examples in examples/hpc.
+\subsection*{Scientific scope and limitations}
+Chemical sequences are canonicalized under reversal and cyclic permutation;
+52 mixed channels complement frozen elemental parents in the alloy.
+The original research limitations remain: BN model\_2 lateral registry,
+independent Ge dispersion, SiGe instability, no Ewald or nonanalytic
+polar correction. Large 100k benchmarks are specifically hBN model\_1,
+not measurements on all six models. No new independent DFT validation,
+long-time convergence, multi-GPU or fully device-resident training is
+claimed. See \href{https://github.com/tromer-unb/CycForce-Multi/blob/main/docs/SCIENCE.md}{scientific notes}
+and \href{https://github.com/tromer-unb/CycForce-Multi/blob/main/docs/ACCELERATION.md}{full HPC discussion}.
+\end{document}
